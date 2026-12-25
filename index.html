@@ -10,109 +10,109 @@
       --primary-dark: #1d4ed8;
       --bg: #f3f4f6;
       --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #374151; /* 加深灰色，提升長輩閱讀對比度 */
+      --border: #d1d5db;
       --ok: #16a34a;
       --warn: #d97706;
       --danger: #dc2626;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Khmer OS", sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 18px; line-height: 1.5; padding-bottom: 88px; }
     header {
-      background: var(--primary); color: #fff; padding: 14px 16px;
+      background: var(--primary); color: #fff; padding: 16px;
       position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
-    header h1 { margin: 0; font-size: 17px; }
-    header p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
-    .container { padding: 12px; max-width: 680px; margin: 0 auto; }
+    header h1 { margin: 0; font-size: 22px; }
+    header p { margin: 4px 0 0; font-size: 15px; opacity: 0.95; }
+    .container { padding: 14px; max-width: 680px; margin: 0 auto; }
     .card {
-      background: var(--card); border-radius: 12px; padding: 14px;
-      margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border);
+      background: var(--card); border-radius: 14px; padding: 16px;
+      margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border: 1px solid var(--border);
     }
-    .card h2 { margin: 0 0 10px; font-size: 15px; color: #111827; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
-.col { flex: 1 1 0; min-width: 0; }
-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-input, select, textarea {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font-size: 14px;
-  background: #fff;
-  color: var(--text);
-}
-input, select {
-  height: 40px;
-  line-height: normal;
-  -webkit-appearance: none;
-  appearance: none;
-}
-input[type="date"] {
-  display: block;
-  text-align: left;
-  padding: 0 10px;
-}
+    .card h2 { margin: 0 0 12px; font-size: 20px; color: #111827; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .col { flex: 1 1 0; min-width: 0; }
+    label { display: block; font-size: 15px; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+    input, select, textarea {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1.5px solid #9ca3af;
+      border-radius: 10px;
+      font-size: 17px;
+      background: #fff;
+      color: var(--text);
+    }
+    input, select {
+      height: 48px;
+      line-height: normal;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type="date"] {
+      display: block;
+      text-align: left;
+      padding: 0 10px;
+    }
     button {
-      border: none; border-radius: 8px; padding: 10px 14px; font-size: 14px;
-      font-weight: 600; cursor: pointer; background: var(--primary); color: #fff;
+      border: none; border-radius: 10px; padding: 12px 16px; font-size: 17px;
+      font-weight: 700; cursor: pointer; background: var(--primary); color: #fff;
+      min-height: 48px;
     }
     button:active { opacity: 0.85; }
     button.secondary { background: #e5e7eb; color: #111827; }
     button.success { background: var(--ok); }
     button.warn { background: var(--warn); }
     button.danger { background: var(--danger); }
-    button.sm { padding: 6px 10px; font-size: 12px; }
-    .btn-block { width: 100%; margin-top: 8px; }
+    button.sm { padding: 8px 12px; font-size: 15px; min-height: 40px; }
+    .btn-block { width: 100%; margin-top: 10px; }
     .student-item {
-      border: 1px solid var(--border); border-radius: 10px; padding: 10px;
-      margin-bottom: 8px; background: #fafafa;
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 14px;
+      margin-bottom: 10px; background: #fafafa;
     }
     .student-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .student-name { font-size: 15px; font-weight: 700; }
-    .student-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .student-name { font-size: 20px; font-weight: 800; }
+    .student-sub { font-size: 15px; color: var(--muted); margin-top: 4px; }
     .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 14px; font-weight: 700;
     }
-    .badge-gray { background: #e5e7eb; color: #374151; }
+    .badge-gray { background: #e5e7eb; color: #1f2937; }
     .badge-yellow { background: #fef3c7; color: #92400e; }
     .badge-green { background: #dcfce7; color: #166534; }
-    .status-group { display: flex; gap: 6px; margin-top: 8px; }
-    .status-btn { flex: 1; padding: 7px; font-size: 13px; border-radius: 8px; background: #e5e7eb; color: #374151; }
+    .status-group { display: flex; gap: 8px; margin-top: 10px; }
+    .status-btn { flex: 1; padding: 10px; font-size: 17px; font-weight: 700; border-radius: 10px; background: #e5e7eb; color: #1f2937; min-height: 46px; }
     .status-btn.active-出席 { background: var(--ok); color: #fff; }
     .status-btn.active-請假 { background: var(--warn); color: #fff; }
     .status-btn.active-缺席 { background: var(--danger); color: #fff; }
-    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
-    .stat-val { font-size: 22px; font-weight: 800; color: var(--primary); }
-    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat-box { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 10px; text-align: center; }
+    .stat-val { font-size: 32px; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 16px; color: var(--text); font-weight: 700; margin-top: 4px; }
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-      border-top: 1px solid var(--border); display: flex; z-index: 30;
+      border-top: 1.5px solid var(--border); display: flex; z-index: 30;
     }
     nav.bottom-nav button {
       flex: 1; background: none; color: var(--muted); border-radius: 0;
-      padding: 10px 4px; font-size: 12px; font-weight: 600;
+      padding: 10px 4px; font-size: 15px; font-weight: 700; min-height: 62px;
     }
-    nav.bottom-nav button.active { color: var(--primary); border-top: 3px solid var(--primary); }
+    nav.bottom-nav button.active { color: var(--primary); border-top: 4px solid var(--primary); }
     .tab { display: none; }
     .tab.active { display: block; }
     .hidden { display: none !important; }
     .toast {
-      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
-      background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px;
-      font-size: 13px; z-index: 50; display: none;
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      background: #111827; color: #fff; padding: 12px 22px; border-radius: 999px;
+      font-size: 16px; font-weight: 600; z-index: 50; display: none;
     }
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
       display: flex; align-items: center; justify-content: center; z-index: 60; padding: 14px;
     }
-    .modal { background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
-  </style>
-</head>
+    .modal { background: #fff; border-radius: 14px; padding: 18px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
+  </head>
 <body>
 
 <header>
