@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>柬埔寨四佛堂｜點名與師資成長系統</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Khmer OS", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
+    header {
+      background: var(--primary); color: #fff; padding: 14px 16px;
+      position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 17px; }
+    header p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
+    .container { padding: 12px; max-width: 680px; margin: 0 auto; }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 14px;
+      margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 15px; color: #111827; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .col { flex: 1; min-width: 120px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px;
+      font-size: 14px; background: #fff;
+    }
+    button {
+      border: none; border-radius: 8px; padding: 10px 14px; font-size: 14px;
+      font-weight: 600; cursor: pointer; background: var(--primary); color: #fff;
+    }
+    button:active { opacity: 0.85; }
+    button.secondary { background: #e5e7eb; color: #111827; }
+    button.success { background: var(--ok); }
+    button.warn { background: var(--warn); }
+    button.danger { background: var(--danger); }
+    button.sm { padding: 6px 10px; font-size: 12px; }
+    .btn-block { width: 100%; margin-top: 8px; }
+    .student-item {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      margin-bottom: 8px; background: #fafafa;
+    }
+    .student-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .student-name { font-size: 15px; font-weight: 700; }
+    .student-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    }
+    .badge-gray { background: #e5e7eb; color: #374151; }
+    .badge-yellow { background: #fef3c7; color: #92400e; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .status-group { display: flex; gap: 6px; margin-top: 8px; }
+    .status-btn { flex: 1; padding: 7px; font-size: 13px; border-radius: 8px; background: #e5e7eb; color: #374151; }
+    .status-btn.active-出席 { background: var(--ok); color: #fff; }
+    .status-btn.active-請假 { background: var(--warn); color: #fff; }
+    .status-btn.active-缺席 { background: var(--danger); color: #fff; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .stat-val { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); display: flex; z-index: 30;
+    }
+    nav.bottom-nav button {
+      flex: 1; background: none; color: var(--muted); border-radius: 0;
+      padding: 10px 4px; font-size: 12px; font-weight: 600;
+    }
+    nav.bottom-nav button.active { color: var(--primary); border-top: 3px solid var(--primary); }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; z-index: 50; display: none;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center; z-index: 60; padding: 14px;
+    }
+    .modal { background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>柬埔寨四佛堂｜點名與師資成長</h1>
+  <p>中洲堂 · 金邊堂 · 蒲山堂 · 天玲佛堂</p>
+</header>
+
+<div id="toast" class="toast"></div>
+
+<div class="container">
+  <!-- ================= 1. 點名頁 ================= -->
+  <section id="tab-attendance" class="tab active">
+    <div class="card">
+      <h2>點名設定 / ហៅឈ្មោះ</h2>
+      <div class="row">
+        <div class="col">
+          <label>佛堂</label>
+          <select id="att-temple" onchange="filterClasses()">
+            <option value="">全部佛堂</option>
+            <option value="中洲堂">中洲堂</option>
+            <option value="金邊堂">金邊堂</option>
+            <option value="蒲山堂">蒲山堂</option>
+            <option value="天玲佛堂">天玲佛堂</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>上課日期</label>
+          <input type="date" id="att-date" />
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div class="col">
+          <label>班級代碼</label>
+          <select id="att-class" onchange="loadStudentsForAttendance()">
+            <option value="">載入中...</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>點名師資</label>
+          <input type="text" id="att-teacher" placeholder="例：中后 / 金妍" />
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button class="secondary col" onclick="openAddStudentModal()">+ 新增學生（柬文名）</button>
+        <button class="col" onclick="loadStudentsForAttendance()">重新整理名單</button>
+      </div>
+    </div>
+
+    <div id="attendance-list" class="card">
+      <h2>學生名單（預設全體出席，點擊切換）</h2>
+      <div id="student-cards">請先選擇佛堂或班級...</div>
+      <button class="success btn-block" onclick="submitAttendance()">送出本次點名紀錄</button>
+    </div>
+  </section>
+
+  <!-- ================= 2. 師資成長頁 ================= -->
+  <section id="tab-teacher" class="tab">
+    <div class="card">
+      <div class="row">
+        <button class="col" id="btn-mode-self" onclick="switchTeacherMode('self')">柬國師資打卡</button>
+        <button class="col secondary" id="btn-mode-mentor" onclick="switchTeacherMode('mentor')">台灣講師後台</button>
+      </div>
+    </div>
+
+    <!-- 柬國師資登入/打卡 -->
+    <div id="teacher-self-view">
+      <div id="teacher-login-box" class="card">
+        <h2>師資專屬登入（自設 PIN 碼保密）</h2>
+        <div class="row">
+          <div class="col">
+            <label>師資編號</label>
+            <input type="text" id="t-id" placeholder="例：KZ-01 / KP-01" />
+          </div>
+          <div class="col">
+            <label>PIN 碼（4~6碼）</label>
+            <input type="password" id="t-pin" placeholder="首次登入將自動設定" />
+          </div>
+        </div>
+        <button class="btn-block" onclick="loginTeacher()">登入 / 首次設定密碼</button>
+      </div>
+
+      <div id="teacher-checkin-box" class="card hidden">
+        <h2 id="t-profile-title">歡迎</h2>
+        <p id="t-profile-meta" style="font-size:12px;color:var(--muted);margin-top:-6px;"></p>
+        <div class="row">
+          <div class="col">
+            <label>學習類別</label>
+            <select id="tc-cat">
+              <option value="自主預習">自主預習</option>
+              <option value="1對2共學">1對2共學</option>
+              <option value="發音練習">發音練習</option>
+              <option value="翻譯實作">翻譯實作</option>
+              <option value="階段驗收">階段驗收</option>
+            </select>
+          </div>
+          <div class="col">
+            <label>教材冊數</label>
+            <select id="tc-book">
+              <option value="BPM">BPM</option>
+              <option value="第1冊">第1冊</option>
+              <option value="第2冊">第2冊</option>
+              <option value="第3冊">第3冊</option>
+              <option value="第4冊">第4冊</option>
+              <option value="第5冊">第5冊</option>
+              <option value="第6冊">第6冊</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <div class="col">
+            <label>課次</label>
+            <input type="text" id="tc-lesson" placeholder="例：第3課" />
+          </div>
+          <div class="col">
+            <label>時長（分鐘）</label>
+            <input type="number" id="tc-min" value="30" />
+          </div>
+          <div class="col">
+            <label>掌握度 (1-5)</label>
+            <input type="number" id="tc-rating" min="1" max="5" value="4" />
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <label>卡關問題筆記（台灣講師上課前會看到）</label>
+          <textarea id="tc-note" rows="2" placeholder="哪個音或句子不會唸？"></textarea>
+        </div>
+        <button class="success btn-block" onclick="submitTeacherCheckIn()">送出今日學習打卡</button>
+      </div>
+    </div>
+
+    <!-- 台灣講師 1 帶 2 後台 -->
+    <div id="teacher-mentor-view" class="hidden">
+      <div class="card">
+        <h2>台灣講師 1 帶 2 驗收後台</h2>
+        <div class="row">
+          <div class="col">
+            <label>篩選配對台灣講師</label>
+            <input type="text" id="mentor-filter" placeholder="留空看全部，或填 許玉鈴" />
+          </div>
+        </div>
+        <button class="btn-block" onclick="loadTeacherOverview()">載入配對師資進度</button>
+      </div>
+      <div id="mentor-list"></div>
+    </div>
+  </section>
+
+  <!-- ================= 3. 點傳師看板頁 ================= -->
+  <section id="tab-dashboard" class="tab">
+    <div class="card">
+      <h2>點傳師看板 / ស្ថិតិ</h2>
+      <div class="row">
+        <select id="dash-range" class="col" onchange="loadDashboard()">
+          <option value="week">最近 7 天（週）</option>
+          <option value="month" selected>本月（月）</option>
+          <option value="semester">本學期（學期）</option>
+        </select>
+        <input type="text" id="dash-value" class="col" placeholder="2026-12 或 115上" />
+      </div>
+      <button class="btn-block" onclick="loadDashboard()">更新看板數據</button>
+    </div>
+
+    <div id="dash-summary" class="card">
+      <h2>四大佛堂出席率</h2>
+      <div id="dash-temples" class="stat-grid">點擊上方「更新看板數據」載入...</div>
+    </div>
+
+    <div class="card">
+      <h2>待取名學生清單（已求道・中文名空白）</h2>
+      <div id="pending-names-list">載入中...</div>
+    </div>
+  </section>
+
+  <!-- ================= 4. 報表頁 ================= -->
+  <section id="tab-reports" class="tab">
+    <div class="card">
+      <h2>台灣講師｜學期資料與班級總覽</h2>
+      <p style="font-size:13px;color:var(--muted);">資料已同步寫入 Google 試算表的「出席流水帳_RAW」與「師資自學打卡_RAW」，方便於試算表直接做學期匯出與分析。</p>
+      <button class="btn-block" onclick="loadClasses()">重新同步班級清單</button>
+    </div>
+    <div id="report-classes" class="card">
+      <h2>目前開班清單</h2>
+      <div id="report-class-list">載入中...</div>
+    </div>
+  </section>
+</div>
+
+<!-- 新增/編輯學生 Modal -->
+<div id="student-modal" class="modal-bg hidden">
+  <div class="modal">
+    <h2 id="modal-title" style="margin-top:0;">新增學生</h2>
+    <input type="hidden" id="m-student-id" />
+    <div class="row">
+      <div class="col">
+        <label>高棉姓名（必填）</label>
+        <input type="text" id="m-khmer" placeholder="輸入柬文姓名" />
+      </div>
+      <div class="col">
+        <label>中文姓名（未取名留空）</label>
+        <input type="text" id="m-cn" placeholder="求道取名後補填" />
+      </div>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <div class="col">
+        <label>佛堂</label>
+        <select id="m-temple">
+          <option value="中洲堂">中洲堂</option>
+          <option value="金邊堂">金邊堂</option>
+          <option value="蒲山堂">蒲山堂</option>
+          <option value="天玲佛堂">天玲佛堂</option>
+        </select>
+      </div>
+      <div class="col">
+        <label>班級代碼</label>
+        <input type="text" id="m-class" placeholder="選填" />
+      </div>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+    <div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:6px;">求道資料（選填，已求道可先登記）</div>
+    <div class="row">
+      <div class="col">
+        <label>求道日期</label>
+        <input type="date" id="m-dao-date" />
+      </div>
+      <div class="col">
+        <label>求道佛堂</label>
+        <input type="text" id="m-dao-temple" placeholder="例：金邊堂" />
+      </div>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <div class="col">
+        <label>引師</label>
+        <input type="text" id="m-introducer" />
+      </div>
+      <div class="col">
+        <label>保師</label>
+        <input type="text" id="m-guarantor" />
+      </div>
+      <div class="col">
+        <label>點傳師</label>
+        <input type="text" id="m-master" />
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px;">
+      <button class="secondary col" onclick="closeStudentModal()">取消</button>
+      <button class="success col" onclick="saveStudentModal()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 底部導覽列 -->
+<nav class="bottom-nav">
+  <button class="active" onclick="switchTab('attendance', this)">點名<br>ហៅឈ្មោះ</button>
+  <button onclick="switchTab('teacher', this)">師資成長<br>វឌ្ឍនភាព</button>
+  <button onclick="switchTab('dashboard', this)">看板<br>ស្ថិតិ</button>
+  <button onclick="switchTab('reports', this)">報表<br>របាយការណ៍</button>
+</nav>
+
+<script>
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbzVMQK86w6-S5PHr7VomV8CqtQWMYOK9oKiZxLuX03cTD20XvSQ7HBIz4mpVtdhipP6/exec';
+  let allClasses = [];
+  let currentStudents = [];
+  let attendanceState = {}; // studentId -> '出席' | '請假' | '缺席'
+  let currentTeacherProfile = null;
+
+  // 初始化
+  document.addEventListener('DOMContentLoaded', () => {
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById('att-date').value = today;
+    document.getElementById('dash-value').value = today.slice(0, 7);
+    loadClasses();
+    loadDashboard();
+  });
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 2600);
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    if (name === 'dashboard') loadDashboard();
+  }
+
+  function switchTeacherMode(mode) {
+    const isSelf = mode === 'self';
+    document.getElementById('teacher-self-view').classList.toggle('hidden', !isSelf);
+    document.getElementById('teacher-mentor-view').classList.toggle('hidden', isSelf);
+    document.getElementById('btn-mode-self').className = isSelf ? 'col' : 'col secondary';
+    document.getElementById('btn-mode-mentor').className = !isSelf ? 'col' : 'col secondary';
+    if (!isSelf) loadTeacherOverview();
+  }
+
+  // ===== 讀取班級 =====
+  async function loadClasses() {
+    try {
+      const res = await fetch(`${GAS_URL}?action=getClasses`);
+      const data = await res.json();
+      if (data.ok) {
+        allClasses = data.classes || [];
+        filterClasses();
+        renderReportClasses();
+      }
+    } catch (e) {
+      showToast('無法連線至試算表 API');
+    }
+  }
+
+  function filterClasses() {
+    const temple = document.getElementById('att-temple').value;
+    const sel = document.getElementById('att-class');
+    const filtered = temple ? allClasses.filter(c => c['佛堂'] === temple) : allClasses;
+    sel.innerHTML = '<option value="">請選擇班級（或留空顯示該堂全部）</option>' +
+      filtered.map(c => `<option value="${c['班級代碼']}">${c['班級顯示名稱'] || c['班級代碼']}</option>`).join('');
+  }
+
+  function renderReportClasses() {
+    const box = document.getElementById('report-class-list');
+    if (!allClasses.length) {
+      box.innerHTML = '<p style="font-size:13px;color:var(--muted);">尚無班級資料，請先於試算表「班級與課程清單」新增。</p>';
+      return;
+    }
+    box.innerHTML = allClasses.map(c => `
+      <div class="student-item">
+        <div class="student-name">${c['班級顯示名稱'] || c['班級代碼']}</div>
+        <div class="student-sub">${c['佛堂']} · ${c['班別']} · ${c['上課星期']} ${c['上課時段']}</div>
+      </div>
+    `).join('');
+  }
+
+  // ===== 讀取學生與點名 =====
+  async function loadStudentsForAttendance() {
+    const temple = document.getElementById('att-temple').value;
+    const classCode = document.getElementById('att-class').value;
+    const box = document.getElementById('student-cards');
+    box.innerHTML = '載入名單中...';
+    try {
+      const qs = new URLSearchParams({ action: 'getStudents', temple, classCode }).toString();
+      const res = await fetch(`${GAS_URL}?${qs}`);
+      const data = await res.json();
+      currentStudents = data.students || [];
+      attendanceState = {};
+      if (!currentStudents.length) {
+        box.innerHTML = '<p style="font-size:13px;color:var(--muted);">目前尚無學生資料，請點上方「+ 新增學生」。</p>';
+        return;
+      }
+      box.innerHTML = currentStudents.map(s => {
+        const id = s['學生編號'];
+        attendanceState[id] = '出席';
+        const st = s['求道狀態'] || '未求道';
+        let badgeCls = 'badge-gray';
+        if (st.includes('待取名')) badgeCls = 'badge-yellow';
+        else if (st.includes('已取名')) badgeCls = 'badge-green';
+        const displayName = s['中文姓名'] ? `${s['中文姓名']} (${s['高棉姓名']})` : s['高棉姓名'];
+        return `
+          <div class="student-item">
+            <div class="student-top">
+              <div>
+                <div class="student-name">${displayName}</div>
+                <div class="student-sub">${id} · <span class="badge ${badgeCls}">${st}</span></div>
+              </div>
+              <button class="sm secondary" onclick='openEditStudentModal(${JSON.stringify(s)})'>求道/補名</button>
+            </div>
+            <div class="status-group" id="sg-${id}">
+              <button class="status-btn active-出席" onclick="setStatus('${id}','出席')">出席</button>
+              <button class="status-btn" onclick="setStatus('${id}','請假')">請假</button>
+              <button class="status-btn" onclick="setStatus('${id}','缺席')">缺席</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    } catch (e) {
+      box.innerHTML = '載入失敗';
+    }
+  }
+
+  function setStatus(id, status) {
+    attendanceState[id] = status;
+    const grp = document.getElementById('sg-' + id);
+    if (!grp) return;
+    [...grp.querySelectorAll('button')].forEach(b => {
+      b.className = 'status-btn' + (b.textContent === status ? ` active-${status}` : '');
+    });
+  }
+
+  async function submitAttendance() {
+    if (!currentStudents.length) return showToast('目前沒有可點名的學生');
+    const records = currentStudents.map(s => ({
+      studentId: s['學生編號'],
+      status: attendanceState[s['學生編號']] || '出席'
+    }));
+    const payload = {
+      action: 'submitAttendance',
+      date: document.getElementById('att-date').value,
+      temple: document.getElementById('att-temple').value,
+      classCode: document.getElementById('att-class').value,
+      teacherName: document.getElementById('att-teacher').value,
+      semester: '115上',
+      records
+    };
+    showToast('送出中...');
+    const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (data.ok) showToast(`已成功儲存 ${data.savedCount} 筆點名！`);
+    else showToast('儲存失敗：' + data.error);
+  }
+
+  // ===== 新增 / 編輯學生求道資料 =====
+  function openAddStudentModal() {
+    document.getElementById('modal-title').textContent = '新增學生（僅柬文名即可）';
+    document.getElementById('m-student-id').value = '';
+    ['m-khmer','m-cn','m-dao-date','m-dao-temple','m-introducer','m-guarantor','m-master'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('m-temple').value = document.getElementById('att-temple').value || '中洲堂';
+    document.getElementById('m-class').value = document.getElementById('att-class').value || '';
+    document.getElementById('student-modal').classList.remove('hidden');
+  }
+
+  function openEditStudentModal(s) {
+    document.getElementById('modal-title').textContent = `登記求道 / 補填中文名 (${s['學生編號']})`;
+    document.getElementById('m-student-id').value = s['學生編號'];
+    document.getElementById('m-khmer').value = s['高棉姓名'] || '';
+    document.getElementById('m-cn').value = s['中文姓名'] || '';
+    document.getElementById('m-temple').value = s['佛堂'] || '中洲堂';
+    document.getElementById('m-class').value = s['班級代碼'] || '';
+    document.getElementById('m-dao-date').value = s['求道日期'] || '';
+    document.getElementById('m-dao-temple').value = s['求道佛堂'] || '';
+    document.getElementById('m-introducer').value = s['引師'] || '';
+    document.getElementById('m-guarantor').value = s['保師'] || '';
+    document.getElementById('m-master').value = s['點傳師'] || '';
+    document.getElementById('student-modal').classList.remove('hidden');
+  }
+
+  function closeStudentModal() {
+    document.getElementById('student-modal').classList.add('hidden');
+  }
+
+  async function saveStudentModal() {
+    const id = document.getElementById('m-student-id').value;
+    const khmerName = document.getElementById('m-khmer').value.trim();
+    if (!id && !khmerName) return showToast('請至少填寫高棉姓名');
+
+    const payload = id ? {
+      action: 'updateStudentDao',
+      studentId: id,
+      cnName: document.getElementById('m-cn').value.trim(),
+      daoDate: document.getElementById('m-dao-date').value,
+      daoTemple: document.getElementById('m-dao-temple').value.trim(),
+      introducer: document.getElementById('m-introducer').value.trim(),
+      guarantor: document.getElementById('m-guarantor').value.trim(),
+      master: document.getElementById('m-master').value.trim()
+    } : {
+      action: 'addStudent',
+      temple: document.getElementById('m-temple').value,
+      classCode: document.getElementById('m-class').value.trim(),
+      khmerName,
+      cnName: document.getElementById('m-cn').value.trim(),
+      daoDate: document.getElementById('m-dao-date').value,
+      daoTemple: document.getElementById('m-dao-temple').value.trim(),
+      introducer: document.getElementById('m-introducer').value.trim(),
+      guarantor: document.getElementById('m-guarantor').value.trim(),
+      master: document.getElementById('m-master').value.trim()
+    };
+
+    const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (data.ok) {
+      closeStudentModal();
+      showToast(id ? '已更新求道/姓名資料！' : `已新增學生 ${data.studentId}`);
+      loadStudentsForAttendance();
+      loadDashboard();
+    } else {
+      showToast('儲存失敗：' + data.error);
+    }
+  }
+
+  // ===== 點傳師看板 =====
+  async function loadDashboard() {
+    const range = document.getElementById('dash-range').value;
+    const value = document.getElementById('dash-value').value;
+    const qs = new URLSearchParams({ action: 'getDashboard', range, value }).toString();
+    try {
+      const res = await fetch(`${GAS_URL}?${qs}`);
+      const data = await res.json();
+      if (!data.ok) return;
+
+      const tBox = document.getElementById('dash-temples');
+      const entries = Object.entries(data.templeStats || {});
+      if (!entries.length) {
+        tBox.innerHTML = '<div style="grid-column:1/-1;font-size:13px;color:var(--muted);">此區間尚無點名紀錄。</div>';
+      } else {
+        tBox.innerHTML = entries.map(([name, st]) => {
+          const rate = st.total ? Math.round((st.present / st.total) * 100) : 0;
+          return `<div class="stat-box"><div class="stat-val">${rate}%</div><div class="stat-lbl">${name} (${st.present}/${st.total})</div></div>`;
+        }).join('');
+      }
+
+      const pBox = document.getElementById('pending-names-list');
+      const pending = data.pendingNames || [];
+      if (!pending.length) {
+        pBox.innerHTML = '<p style="font-size:13px;color:var(--ok);">目前沒有待取名學生！</p>';
+      } else {
+        pBox.innerHTML = pending.map(s => `
+          <div class="student-item">
+            <div class="student-top">
+              <div>
+                <div class="student-name">${s['高棉姓名']}</div>
+                <div class="student-sub">${s['佛堂']} · 求道日：${s['求道日期'] || '-'} · 引師：${s['引師'] || '-'}</div>
+              </div>
+              <button class="sm warn" onclick='openEditStudentModal(${JSON.stringify(s)})'>立即取名</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    } catch (e) {}
+  }
+
+  // ===== 師資自設密碼登入 & 打卡 =====
+  async function loginTeacher() {
+    const teacherId = document.getElementById('t-id').value.trim();
+    const pin = document.getElementById('t-pin').value.trim();
+    if (!teacherId || !pin) return showToast('請輸入師資編號與 PIN 碼');
+
+    const res = await fetch(GAS_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'teacherAuth', teacherId, pin })
+    });
+    const data = await res.json();
+    if (!data.ok) return showToast(data.error || '登入失敗');
+
+    currentTeacherProfile = data.profile;
+    document.getElementById('teacher-login-box').classList.add('hidden');
+    document.getElementById('teacher-checkin-box').classList.remove('hidden');
+    document.getElementById('t-profile-title').textContent = `歡迎，${currentTeacherProfile['中文姓名'] || teacherId}`;
+    document.getElementById('t-profile-meta').textContent =
+      `目標：${currentTeacherProfile['目標里程碑'] || '2年聽懂/3年能說/4年翻譯'} ｜ 配對講師：${currentTeacherProfile['配對台灣講師'] || '-'}`;
+    showToast(data.mode === 'first_set' ? '已成功設定專屬密碼並登入！' : '登入成功！');
+  }
+
+  async function submitTeacherCheckIn() {
+    if (!currentTeacherProfile) return;
+    const payload = {
+      action: 'teacherCheckIn',
+      teacherId: currentTeacherProfile['師資編號'],
+      category: document.getElementById('tc-cat').value,
+      book: document.getElementById('tc-book').value,
+      lesson: document.getElementById('tc-lesson').value.trim(),
+      minutes: document.getElementById('tc-min').value,
+      selfRating: document.getElementById('tc-rating').value,
+      questionNote: document.getElementById('tc-note').value.trim()
+    };
+    const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (data.ok) {
+      document.getElementById('tc-note').value = '';
+      showToast('今日自學打卡完成！');
+    } else showToast('打卡失敗：' + data.error);
+  }
+
+  // ===== 台灣講師後台 =====
+  async function loadTeacherOverview() {
+    const mentor = document.getElementById('mentor-filter').value.trim();
+    const qs = new URLSearchParams({ action: 'getTeacherOverview', mentor }).toString();
+    const res = await fetch(`${GAS_URL}?${qs}`);
+    const data = await res.json();
+    const box = document.getElementById('mentor-list');
+    if (!data.ok || !(data.teachers || []).length) {
+      box.innerHTML = '<div class="card">查無師資資料，請確認「師資學習進度主檔」已填寫。</div>';
+      return;
+    }
+    box.innerHTML = data.teachers.map(t => `
+      <div class="card">
+        <h2>${t['中文姓名'] || t['師資編號']} (${t['佛堂']})</h2>
+        <p style="font-size:13px;margin:4px 0;">配對講師：${t['配對台灣講師'] || '-'} ｜ 階段：${t['目前年資階段'] || '-'}</p>
+        <p style="font-size:13px;margin:4px 0;">進度：<b>${t['目前學習冊數'] || '-'}</b> ${t['當前課次'] || ''} ｜ 驗收：<span class="badge badge-yellow">${t['驗收狀態'] || '學習中'}</span></p>
+      </div>
+    `).join('');
+  }
+</script>
+</body>
+</html>
